@@ -5,6 +5,10 @@ import "./styles/popup.css";
 export default function PopupApp() {
   const [currentScreen, setCurrentScreen] = useState("start");
 
+  // Removed the manual GET_ACTIVE_PLATFORM call from here.
+  // DetectorContainer now handles this via direct storage access, 
+  // which is more efficient and prevents the "Nothing to Phish" flicker.
+
   // Force body to resize with popup and strip default margins
   useEffect(() => {
     const size = getPopupSize();
@@ -37,23 +41,21 @@ export default function PopupApp() {
         return { width: "360px", height: "70px" }; 
       case "threat":
         return { width: "360px", height: "600px" }; 
-      case "safe":                                  /* <-- Grouped back with the standard screens */
+      case "safe":
       case "platformList":
       case "start":
       default:
-        return { width: "360px", height: "460px" }; /* <-- Consistent 460px height */
+        return { width: "360px", height: "460px" };
     }
   };
-
-  const size = getPopupSize();
 
   return (
     <div style={{ 
       width: "100%",
       height: "100%",
       backgroundColor: "#0a1a2f",
-      overflow: "hidden",      // <-- Stops content from spilling out
-      boxSizing: "border-box"  // <-- Prevents internal padding from breaking the height
+      overflow: "hidden",
+      boxSizing: "border-box"
     }}>
       <DetectorContainer onScreenChange={handleScreenChange} />
     </div>

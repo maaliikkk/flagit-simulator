@@ -37,6 +37,14 @@
   z-index: 2;
 }
 
+/* Header & Logo */
+.logo-container {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
 .logo-box.warning-box {
   background: #7f1d1d;
   border: 1px solid #ef4444;
@@ -63,10 +71,40 @@
   transform: translateY(5.5px);
 }
 
-.text-red {
-  color: #fca5a5 !important;
+.logo-text h1 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 800;
 }
 
+/* New Status & Confidence Layout */
+.status-badge-container {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+
+.confidence-badge {
+  font-size: 9px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  text-transform: uppercase;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+.confidence-badge.high { background: #ef4444; color: white; }
+.confidence-badge.medium { background: #f97316; color: white; }
+
+.text-red {
+  color: #fca5a5 !important;
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* Main Content */
 .danger-container {
   display: flex;
   flex-direction: column;
@@ -97,6 +135,7 @@
   margin-bottom: 12px;
 }
 
+/* Threat Details */
 .threat-details {
   background: rgba(0, 0, 0, 0.2);
   border: 1px solid rgba(239, 68, 68, 0.3);
@@ -134,10 +173,29 @@
   text-align: left;
 }
 
-.threat-item strong {
-  color: white;
+/* New Auth Status Box */
+.auth-status-box {
+  display: flex;
+  justify-content: space-around;
+  background: rgba(0, 0, 0, 0.2);
+  border: 1px solid rgba(239, 68, 68, 0.2);
+  padding: 10px;
+  border-radius: 12px;
+  margin-top: 12px;
 }
 
+.auth-item {
+  font-size: 11px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #fecaca;
+}
+
+.icon-green { color: #4ade80; }
+.icon-yellow { color: #fbbf24; }
+
+/* Actions */
 .actions {
   width: 100%;
   display: flex;

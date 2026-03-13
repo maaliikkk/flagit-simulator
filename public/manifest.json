@@ -15,25 +15,31 @@
   "permissions": [
     "activeTab",
     "storage",
-    "scripting"
+    "scripting",
+    "tabs" 
   ],
   "host_permissions": [
-    "*://*.google.com/*",
-    "*://*.telegram.org/*",
-    "*://*.microsoft.com/*",
-    "*://*.office.com/*",
-    "*://*.live.com/*",
-    "*://*.cloud.microsoft/*"
+    "http://127.0.0.1:8000/*",
+    "*://mail.google.com/*",
+    "*://web.telegram.org/*",
+    "*://k.telegram.org/*",
+    "*://a.telegram.org/*",
+    "*://teams.microsoft.com/*",
+    "*://teams.live.com/*",
+    "*://outlook.live.com/*",
+    "*://outlook.office.com/*"
   ],
   "content_scripts": [
     {
       "matches": [
-        "*://*.google.com/*",
-        "*://*.telegram.org/*",
-        "*://*.microsoft.com/*",
-        "*://*.office.com/*",
-        "*://*.live.com/*",
-        "*://*.cloud.microsoft/*"
+        "*://mail.google.com/*",
+        "*://web.telegram.org/*",
+        "*://k.telegram.org/*",
+        "*://a.telegram.org/*",
+        "*://teams.microsoft.com/*",
+        "*://teams.live.com/*",
+        "*://outlook.live.com/*",
+        "*://outlook.office.com/*"
       ],
       "js": ["content.js"],
       "run_at": "document_idle"

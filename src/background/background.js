@@ -3,115 +3,116 @@ console.log("🚀 FlagIt: Background script loaded");
 
 const REMINDER_TIMER_MS = 3 * 60 * 60 * 1000; // 3 hours
 
-chrome.runtime.onStartup.addListener(() => {
-  chrome.storage.local.set({ scannerStates: {}, offTimestamps: {} });
-});
-
+// --- INIT STORAGE ---
 chrome.runtime.onInstalled.addListener(() => {
-  chrome.storage.local.set({ scannerStates: {}, offTimestamps: {} });
+  chrome.storage.local.set({ 
+    scannerStates: {}, 
+    offTimestamps: {}, 
+    lastPlatform: null 
+  });
 });
 
+// --- HELPER: Detect platform from URL ---
+function detectPlatformFromUrl(url) {
+  if (!url) return null;
+  if (url.includes("mail.google.com")) return "gmail";
+  if (url.includes("telegram.org")) return "telegram";
+  if (url.includes("teams.microsoft.com") || url.includes("teams.live.com")) return "teams";
+  if (url.includes("outlook.live.com") || url.includes("outlook.office.com") || url.includes("outlook.com")) return "outlook";
+  return null;
+}
+
+// --- TRACK LAST ACTIVE SUPPORTED PLATFORM ---
+function updateLastActivePlatform(tabId, url) {
+  const platform = detectPlatformFromUrl(url);
+  if (platform) {
+    chrome.storage.local.set({ lastPlatform: platform }, () => {
+      chrome.runtime.sendMessage({ type: "PLATFORM_DETECTED", platform })
+        .catch(() => { /* Popup closed */ });
+    });
+  }
+}
+
+chrome.tabs.onActivated.addListener(({ tabId }) => {
+  chrome.tabs.get(tabId, (tab) => {
+    if (tab?.url) updateLastActivePlatform(tabId, tab.url);
+  });
+});
+
+chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
+  if (changeInfo.status === "complete" && tab?.url) updateLastActivePlatform(tabId, tab.url);
+});
+
+// --- MESSAGE HANDLER ---
 chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
-  
+
+  // 1. SCANNING STARTED
+  if (request.type === "SCANNING_STARTED") {
+    chrome.storage.local.remove(["scanResult", "chatReport", "popupReason"], () => {
+      chrome.runtime.sendMessage({ type: "SCANNING_STARTED" }).catch(() => {});
+    });
+    return false;
+  }
+
+  // 2. SCANNING FINISHED
+  if (request.type === "SCANNING_FINISHED") {
+    chrome.runtime.sendMessage({ type: "SCANNING_FINISHED", hasThreats: request.hasThreats }).catch(() => {});
+    return false;
+  }
+
+  // 3. NEW: REQUEST AUTO-OPEN POPUP (Used by both Chat and Email)
+  if (request.type === "REQUEST_OPEN_POPUP") {
+    chrome.action.openPopup().catch((err) => {
+      console.log("⚠️ Auto-popup note: Browser may require a user gesture or specific flags enabled.", err);
+    });
+    return false;
+  }
+
+  // 4. SET ACTIVE PLATFORM
+  if (request.type === "SET_ACTIVE_PLATFORM") {
+    chrome.storage.local.set({ lastPlatform: request.platform }, () => {
+      chrome.runtime.sendMessage({ type: "PLATFORM_DETECTED", platform: request.platform }).catch(() => {});
+    });
+    return false;
+  }
+
+  // 5. CHECK SCANNER STATE (Gatekeeper)
   if (request.type === "CHECK_SCANNER_STATE") {
     chrome.storage.local.get(['scannerStates', 'offTimestamps'], (data) => {
       const platform = request.platform;
-      const states = data.scannerStates || {};
-      const timestamps = data.offTimestamps || {};
-
-      let state = states[platform] || 'UNINITIALIZED';
-      let shouldPrompt = false;
-
-      if (state === 'UNINITIALIZED') {
-        shouldPrompt = true;
-      } else if (state === 'OFF' && timestamps[platform]) {
-        if (Date.now() - timestamps[platform] > REMINDER_TIMER_MS) {
-          shouldPrompt = true;
-        }
-      }
-
-      sendResponse({ state: state, shouldPrompt: shouldPrompt });
+      const state = data.scannerStates?.[platform] || 'UNINITIALIZED';
+      const lastOff = data.offTimestamps?.[platform];
+      let shouldPrompt = state === 'UNINITIALIZED' || 
+                         (state === 'OFF' && lastOff && (Date.now() - lastOff > REMINDER_TIMER_MS));
+      sendResponse({ state, shouldPrompt });
     });
     return true; 
   }
 
+  // 6. SET SCANNER STATE
   if (request.type === "SET_SCANNER_STATE") {
     chrome.storage.local.get(['scannerStates', 'offTimestamps'], (data) => {
-      const platform = request.platform;
       const states = data.scannerStates || {};
       const timestamps = data.offTimestamps || {};
-
-      states[platform] = request.state;
-      if (request.state === 'OFF') {
-        timestamps[platform] = Date.now(); 
-      } else {
-        timestamps[platform] = null;
-      }
-
+      states[request.platform] = request.state;
+      timestamps[request.platform] = request.state === 'OFF' ? Date.now() : null;
       chrome.storage.local.set({ scannerStates: states, offTimestamps: timestamps }, () => {
-        console.log(`🛡️ ${platform} scanner state set to: ${request.state}`);
         sendResponse({ success: true });
       });
     });
     return true;
   }
 
-  if (request.type === "EMAIL_OPENED") {
-    chrome.storage.local.get(['scannerStates'], (data) => {
-      const states = data.scannerStates || {};
-      if (states[request.platform] !== 'ON') {
-        console.log(`🔕 Scanner is OFF for ${request.platform}. Ignoring click.`);
-        sendResponse({ status: "ignored_scanner_off" });
-        return;
-      }
-
-      console.log(`💬 Scanning email: "${request.subject}" on ${request.platform}...`);
-      
-      // --- STEP 2 FIX: GET THE DOMAIN AND CREATE THE KEY ---
-      const domain = new URL(sender.tab.url).hostname;
-      const STATE_KEY = `scanningState_${domain}`;
-
-      // Save initial scanning state using the dynamic key
-      chrome.storage.local.set({ 
-        platform: request.platform,
-        subject: request.subject,
-        emailId: request.emailId,
-        currentEmailId: request.emailId,
-        [STATE_KEY]: 'scanning', // <-- UPDATED
-        timestamp: Date.now()
-      }, () => {
-        sendResponse({ status: "success" }); 
-
-        // --- SIMULATED AI SCANNER ---
-        setTimeout(() => {
-          const subjectLower = request.subject.toLowerCase();
-          // TEST TRIGGERS
-          const isPhishing = subjectLower.includes('urgent') || subjectLower.includes('phish') || subjectLower.includes('shine');
-
-          if (isPhishing) {
-            console.log("🚨 THREAT DETECTED! Sending alert to webpage...");
-            chrome.storage.local.set({ [STATE_KEY]: 'threat_found' }); // <-- UPDATED
-            
-            chrome.tabs.sendMessage(sender.tab.id, { 
-              type: "SHOW_THREAT_WARNING", 
-              subject: request.subject 
-            }).catch(err => console.log("Tab communication error:", err));
-
-          } else {
-            console.log("✅ Email Safe. Remaining silent in the background.");
-            chrome.storage.local.set({ [STATE_KEY]: 'safe' }); // <-- UPDATED
-          }
-        }, 2000); 
-      });
-    });
-    return true; 
+  // 7. SCAN COMPLETED (Primarily for Emails)
+  if (request.type === "SCAN_COMPLETED") {
+    // Relay to React UI
+    chrome.runtime.sendMessage(request).catch(() => {});
+    return false;
   }
 
-  // --- NEW: OPEN POPUP FROM WARNING BUTTON ---
+  // 8. OPEN EXTENSION POPUP (Triggered by manual button)
   if (request.type === "OPEN_EXTENSION_POPUP") {
-    chrome.action.openPopup().catch(err => console.log("Could not open popup automatically:", err));
-    sendResponse({ success: true });
-    return true;
+    chrome.action.openPopup().catch(err => console.log("Popup block:", err));
+    return false;
   }
-
-}); // <-- THIS IS THE BRACKET THAT WAS MISSING!
+});

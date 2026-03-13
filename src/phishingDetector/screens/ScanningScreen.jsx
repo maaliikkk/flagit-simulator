@@ -3,13 +3,9 @@ import './ScanningScreen.css';
 
 export default function ScanningScreen({ setScreen, emailId }) {
   
-  // Auto-close after 3 seconds - RE-ENABLED
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      window.close();
-    }, 3000);
-    return () => clearTimeout(timer);
-  }, []);
+  // CRITICAL: We removed the window.close() timer.
+  // The screen transition is now handled by DetectorContainer.jsx
+  // when it receives a completion message from the content script.
 
   const handlePause = () => {
     console.log("⏸️ Pause clicked for email:", emailId);
@@ -43,6 +39,8 @@ export default function ScanningScreen({ setScreen, emailId }) {
         <div className="text-compact">
           <h2>FISHING FOR PHISHES...</h2>
         </div>
+        {/* Optional: You can keep or remove the pause button depending 
+            on if you want users to be able to stop a 3-5 second scan. */}
         <button 
           className="pause-button-compact"
           onClick={handlePause}
