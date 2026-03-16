@@ -1,4 +1,15 @@
-# Logs
+# --- System / Editor Files ---
+.DS_Store
+.vscode/
+!.vscode/extensions.json
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# --- Logs & Debugging ---
 logs
 *.log
 npm-debug.log*
@@ -7,20 +18,28 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
-node_modules
-dist
-dist-ssr
-*.local
+# --- Dependencies (The Big Bloat) ---
+node_modules/
+backend/node_modules/
+dist/
+dist-ssr/
+build/
 
-# Editor directories and files
-.vscode/*
-!.vscode/extensions.json
-.idea
-.DS_Store
+# --- Environment & Secrets (Security) ---
 .env
 .env.local
-*.suo
-*.ntvs*
-*.njsproj
-*.sln
-*.sw?
+.env.*.local
+*.local
+backend/.env
+
+# --- Python / Virtual Environments ---
+# This is your specific venv location
+src/phishingDetector/venv/
+__pycache__/
+*.py[cod]
+*$py.class
+
+# --- OS Specific ---
+Thumbs.db
+ehthumbs.db
+Desktop.ini

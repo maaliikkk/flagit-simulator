@@ -1,0 +1,10 @@
+[33m3217fa3[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mAI-integration-incomplete[m[33m, [m[1;31mjarell/main[m[33m, [m[1;31mjarell/backup-main-before-merge[m[33m)[m HEAD@{0}: merge jarell/main: Fast-forward
+[33m7a6f6fd[m[33m ([m[1;31mupstream/main[m[33m, [m[1;31morigin/main[m[33m, [m[1;31morigin/HEAD[m[33m, [m[1;31mjeremy/main[m[33m)[m HEAD@{1}: reset: moving to HEAD
+[33m7a6f6fd[m[33m ([m[1;31mupstream/main[m[33m, [m[1;31morigin/main[m[33m, [m[1;31morigin/HEAD[m[33m, [m[1;31mjeremy/main[m[33m)[m HEAD@{2}: reset: moving to origin/main
+[33m6316cd0[m HEAD@{3}: commit (merge): Successfully merged zero-trust architecture and resolved all conflicts
+[33m24d5207[m HEAD@{4}: commit: Save my current progress before pulling
+[33me16fe2f[m[33m ([m[1;31morigin/AI-integration-incomplete[m[33m)[m HEAD@{5}: commit: Ai integration into each platform- still incomplete
+[33md3415cc[m[33m ([m[1;31morigin/AI-integration[m[33m, [m[1;32mAI-integration[m[33m)[m HEAD@{6}: reset: moving to HEAD
+[33md3415cc[m[33m ([m[1;31morigin/AI-integration[m[33m, [m[1;32mAI-integration[m[33m)[m HEAD@{7}: reset: moving to HEAD
+[33md3415cc[m[33m ([m[1;31morigin/AI-integration[m[33m, [m[1;32mAI-integration[m[33m)[m HEAD@{8}: reset: moving to HEAD
+[33md3415cc[m[33m ([m[1;31morigin/AI-integration[m[33m, [m[1;32mAI-integration[m[33m)[m HEAD@{9}: checkout: moving from AI-integration-incomplete to AI-integration-incomplete
